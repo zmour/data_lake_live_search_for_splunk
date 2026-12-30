@@ -1,0 +1,15 @@
+# Exclude the following packages from being installed in the add-on
+# You can add here packages that are shipped with Splunk by default
+# Please add one dependency name per line, similarly to requirements.txt
+# Only used by solnlib.observability (modular input telemetry), which this app never imports.
+# They ship compiled binaries that Splunk Cloud vetting rejects.
+grpcio
+protobuf
+googleapis-common-protos
+opentelemetry-api
+opentelemetry-sdk
+opentelemetry-proto
+opentelemetry-exporter-otlp-proto-grpc
+opentelemetry-exporter-otlp-proto-common
+opentelemetry-semantic-conventions
+opentelemetry-exporter-otlp-common

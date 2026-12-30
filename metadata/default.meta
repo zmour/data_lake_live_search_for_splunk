@@ -1,0 +1,15 @@
+[]
+access = read : [ * ], write : [ admin, sc_admin ]
+export = none
+
+[commands]
+export = system
+
+[searchbnf]
+export = system
+
+[collections/s3_indexed_files]
+access = read : [ * ], write : [ admin, sc_admin, power ]
+
+[transforms/s3_indexed_files_lookup]
+access = read : [ * ], write : [ admin, sc_admin, power ]

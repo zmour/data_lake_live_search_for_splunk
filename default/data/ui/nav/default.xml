@@ -1,0 +1,8 @@
+<nav search_view="search" color="#0F6E63">
+  <view name="explore" default="true"/>
+  <view name="alerts"/>
+  <view name="sources"/>
+  <view name="configuration"/>
+  <view name="guide"/>
+  <view name="search"/>
+</nav>

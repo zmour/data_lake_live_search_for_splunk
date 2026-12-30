@@ -1,0 +1,266 @@
+/* Data Lake Live Search for Splunk 1.1.0 */
+.dashboard-body,.dashboard-panel,.dashboard-row,.panel-body,.panel-element-row{background:#0A0E14!important;padding:0!important;border:0!important}
+.dashboard-header{display:none!important}
+#lv-app{background:radial-gradient(1200px 500px at 80% -10%,#19c2a014,transparent 60%),var(--bg);padding:0 16px 84px;min-height:100vh}
+#lv-app{color-scheme:dark;--bg:#0A0E14;--s1:#10151E;--s2:#151C27;--s3:#1B2431;--line:#222B38;--ink:#E8EDF3;--mut:#94A0B0;--dim:#637083;--ac:#6CC04A;--ac2:#19C2A0;--grad:linear-gradient(135deg,#6CC04A,#19C2A0);--blue:#3B82F6;--crit:#EF5350;--high:#F59E0B;--med:#FACC15;--low:#22C55E}
+#lv-app *{box-sizing:border-box;min-width:0}
+#lv-app{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,"Splunk Platform Sans",system-ui,sans-serif}
+#lv-app{background:radial-gradient(1200px 500px at 80% -10%,#19c2a014,transparent 60%),radial-gradient(900px 400px at -10% 10%,#6cc04a12,transparent 60%),var(--bg)}
+#lv-app button,#lv-app input,#lv-app select,#lv-app textarea{font:inherit;color:inherit}
+#lv-app :focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+#lv-app .mono,#lv-app code{font-family:"JetBrains Mono",Menlo,Consolas,monospace}
+@media (prefers-reduced-motion:reduce){#lv-app *,#lv-app *::before,#lv-app *::after{animation:none!important;transition:none!important}}
+#lv-app .top{height:42px;background:#000;display:flex;align-items:center;gap:18px;padding:0 18px;font-size:13px}
+#lv-app .top b{font-size:17px}
+#lv-app .top .r{margin-left:auto;display:flex;gap:18px;color:#c3cbd4}
+#lv-app .appbar{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line);background:#0d121acc;backdrop-filter:blur(8px);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+#lv-app .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;white-space:nowrap}
+#lv-app .brand img{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 3px #6cc04a22}
+#lv-app .brand small{display:block;font-weight:500;font-size:11px;color:var(--dim)}
+#lv-app .tabs{display:flex;gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:4px;margin-left:12px;overflow-x:auto}
+#lv-app .tabs button{display:flex;align-items:center;gap:7px;border:0;background:none;color:var(--mut);padding:7px 14px;border-radius:9px;cursor:pointer;white-space:nowrap;font-weight:600;font-size:13px}
+#lv-app .tabs button svg{width:17px;height:17px;flex:none}
+#lv-app .tabs button:hover{color:var(--ink);background:var(--s2)}
+#lv-app .tabs button.on{background:var(--grad);color:#06140c;box-shadow:0 4px 18px #19c2a033}
+#lv-app .stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+#lv-app .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:20px;background:var(--s1);border:1px solid var(--line);color:#d5dde7;white-space:nowrap}
+#lv-app .chip i{width:7px;height:7px;border-radius:50%;background:var(--ac)}
+#lv-app .chip.y{border-color:#facc1544;color:#fde68a;background:#facc150f}
+#lv-app .chip.y i{background:var(--med)}
+#lv-app .sample{font-size:11.5px;color:var(--dim);padding:6px 20px 0}
+#lv-app .view{display:none;padding:14px 20px 110px}
+#lv-app .view.on{display:block}
+#lv-app .card{background:linear-gradient(180deg,var(--s1),#0e131b);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0006}
+#lv-app .card>h3{margin:0;padding:14px 16px 0;font-size:13.5px;display:flex;align-items:center;gap:8px}
+#lv-app .card>h3 svg{width:16px;height:16px;color:var(--ac2)}
+#lv-app .btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--s2);cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}
+#lv-app .btn:hover{border-color:#334155}
+#lv-app .btn svg{width:15px;height:15px}
+#lv-app .btn.pri{background:var(--grad);border:0;color:#06140c;box-shadow:0 4px 16px #19c2a033}
+#lv-app .btn.sm{min-height:30px;padding:0 10px;font-size:12px}
+#lv-app .btn.ghost{background:none}
+#lv-app .inp{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)}
+#lv-app .inp input,#lv-app .inp select,#lv-app .inp textarea{background:#0b1017;border:1px solid var(--line);border-radius:9px;padding:8px 11px;min-height:38px;width:100%;font-size:13.5px;color:var(--ink)}
+#lv-app .badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
+#lv-app .b-ok{background:#22c55e22;color:#86efac}
+#lv-app .b-off{background:#ffffff10;color:#aeb6c1}
+#lv-app .b-high{background:#f59e0b22;color:#fcd34d}
+#lv-app .b-crit{background:#ef535022;color:#fca5a5}
+#lv-app .b-info{background:#3b82f622;color:#93c5fd}
+#lv-app .b-med{background:#facc1522;color:#fde68a}
+#lv-app .logo{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-weight:800;font-size:9px;flex:none}
+#lv-app table{width:100%;border-collapse:collapse;font-size:13px}
+#lv-app th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;padding:9px 12px;border-bottom:1px solid var(--line)}
+#lv-app td{padding:9px 12px;border-bottom:1px solid #1a2230;vertical-align:middle}
+#lv-app tr:hover td{background:#141b26}
+#lv-app .scroll{overflow-x:auto}
+#lv-app .sbox{padding:14px 16px 12px}
+#lv-app .srow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+#lv-app .qwrap{flex:1 1 460px;display:flex;align-items:center;gap:10px;background:#0b1017;border:1px solid #2b3647;border-radius:12px;padding:0 12px;min-height:46px}
+#lv-app .qwrap:focus-within{border-color:var(--ac2);box-shadow:0 0 0 3px #19c2a022}
+#lv-app .qwrap svg{width:19px;height:19px;color:var(--mut);flex:none}
+#lv-app .qwrap input{flex:1;background:none;border:0;outline:0;font-size:15px;min-height:44px}
+#lv-app .seg{display:flex;background:#0b1017;border:1px solid var(--line);border-radius:10px;padding:3px}
+#lv-app .seg button{border:0;background:none;color:var(--mut);border-radius:7px;padding:0 12px;cursor:pointer;font-weight:600;font-size:12.5px}
+#lv-app .seg button.on{background:var(--s3);color:var(--ink)}
+#lv-app .srow select{background:#0b1017;border:1px solid var(--line);border-radius:10px;padding:0 10px;min-height:46px}
+#lv-app .scope{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
+#lv-app .scope .lbl{font-size:12px;color:var(--dim);margin-right:2px}
+#lv-app .crumb{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 9px;border-radius:8px;background:var(--s2);border:1px solid var(--line);font-size:12.5px}
+#lv-app .crumb em{font-style:normal;color:var(--dim);font-size:11px}
+#lv-app .crumb button{border:0;background:none;color:var(--dim);cursor:pointer;padding:0 3px;font-size:14px;line-height:1}
+#lv-app .crumb.any{opacity:.6}
+#lv-app .sep{color:var(--dim)}
+#lv-app .qf{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;border:1px dashed #334155;font-size:12px;cursor:pointer;background:none;color:var(--mut)}
+#lv-app .qf.on{border-style:solid;border-color:var(--ac2);color:#a7f3e4;background:#19c2a014}
+#lv-app .splline{margin-top:10px;font:12px/1.5 "JetBrains Mono",Menlo,monospace;color:#9fd8b0;background:#0b1017;border:1px solid var(--line);border-radius:9px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+#lv-app .splline b{color:var(--dim);font-weight:500}
+#lv-app .xgrid{display:grid;grid-template-columns:290px minmax(0,1fr) 290px;gap:14px;margin-top:14px;height:640px}
+#lv-app .tree{display:flex;flex-direction:column;min-height:0}
+#lv-app .tree .tf{margin:10px 12px 6px}
+#lv-app .tree .tf input{width:100%;background:#0b1017;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12.5px}
+#lv-app .tlist{overflow:auto;flex:1;padding:2px 6px 10px}
+#lv-app .node{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;text-align:left;padding:5px 8px;border-radius:7px;cursor:pointer;color:#d2dae4;font-size:12.8px}
+#lv-app .node:hover{background:var(--s2)}
+#lv-app .node.sel{background:linear-gradient(90deg,#19c2a026,#6cc04a10);box-shadow:inset 2px 0 0 var(--ac2);color:#fff}
+#lv-app .node .car{width:12px;color:var(--dim);font-size:10px;flex:none;text-align:center}
+#lv-app .node svg{width:15px;height:15px;flex:none;color:var(--mut)}
+#lv-app .node .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lv-app .node .n{font-size:11px;color:var(--dim)}
+#lv-app .node .ixd{font-size:10px;color:#86efac}
+#lv-app .res{display:flex;flex-direction:column;min-height:0}
+#lv-app .rhead{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#lv-app .rhead .meta{flex:1;font-size:12.5px;color:var(--mut)}
+#lv-app .rhead .meta b{color:var(--ink)}
+#lv-app .histo{display:flex;align-items:flex-end;gap:3px;height:64px;padding:10px 14px 4px}
+#lv-app .histo div{flex:1;display:flex;flex-direction:column-reverse;height:100%}
+#lv-app .histo span{display:block;border-radius:2px 2px 0 0;opacity:.9}
+#lv-app .axis{display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);padding:0 14px 8px;border-bottom:1px solid var(--line)}
+#lv-app .evs{overflow:auto;flex:1}
+#lv-app .ev{border-bottom:1px solid #18202c;padding:7px 14px;cursor:pointer}
+#lv-app .ev:hover{background:#121a25}
+#lv-app .ev .l1{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--dim);margin-bottom:3px}
+#lv-app .ev .l1 .badge{flex:none}
+#lv-app .ev .l1 .pth{flex:1;min-width:0;font-family:"JetBrains Mono",Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lv-app .ev .raw{font:12px/1.5 "JetBrains Mono",Menlo,monospace;color:#cbd5e1;overflow-wrap:anywhere;white-space:pre-wrap;max-height:3em;overflow:hidden}
+#lv-app .ev.open .raw{max-height:none}
+#lv-app .ev .hl{background:#ef535033;color:#fecaca;border-radius:2px}
+#lv-app .ev .hk{background:#19c2a033;color:#a7f3e4;border-radius:2px}
+#lv-app .kv{display:none;flex-wrap:wrap;gap:5px;margin-top:6px}
+#lv-app .ev.open .kv{display:flex}
+#lv-app .kv button{border:1px solid var(--line);background:#0b1017;border-radius:6px;padding:2px 7px;font:11.5px "JetBrains Mono",Menlo,monospace;cursor:pointer;color:#cbd5e1}
+#lv-app .kv button b{color:var(--ac2);font-weight:500}
+#lv-app .insp{display:flex;flex-direction:column;min-height:0}
+#lv-app .insp .seg{margin:12px 12px 4px;align-self:flex-start}
+#lv-app .ilist{overflow:auto;flex:1;padding:6px 14px 12px}
+#lv-app .fld{margin:10px 0}
+#lv-app .fld h5{margin:0 0 5px;font-size:12px;font-family:"JetBrains Mono",Menlo,monospace;color:#d2dae4;display:flex;justify-content:space-between}
+#lv-app .fld h5 span{color:var(--dim);font-family:Inter,sans-serif}
+#lv-app .tv{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:6px;align-items:center;font-size:11.5px;margin:3px 0;cursor:pointer}
+#lv-app .tv .bar{position:relative;background:#0b1017;border-radius:5px;overflow:hidden;padding:3px 7px;white-space:nowrap;text-overflow:ellipsis}
+#lv-app .tv .bar i{position:absolute;inset:0 auto 0 0;background:#19c2a02e}
+#lv-app .tv .bar s{position:relative;text-decoration:none}
+#lv-app .tv b{text-align:right;color:var(--mut);font-weight:500}
+#lv-app .tv:hover .bar{outline:1px solid #19c2a066}
+#lv-app .empty{padding:30px;text-align:center;color:var(--dim)}
+@media(max-width:1250px){#lv-app .xgrid{grid-template-columns:260px minmax(0,1fr);height:auto}
+#lv-app .insp{grid-column:1/-1;max-height:420px}
+#lv-app .tree,#lv-app .res{height:640px}}
+@media(max-width:820px){#lv-app .xgrid{grid-template-columns:1fr}
+#lv-app .tree{height:360px}}
+#lv-app .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px}
+#lv-app .kpi{padding:14px;display:flex;gap:12px;align-items:center}
+#lv-app .kpi i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#6cc04a2a,#19c2a02a);color:#a7f3e4;flex:none}
+#lv-app .kpi i svg{width:20px;height:20px}
+#lv-app .kpi b{display:block;font-size:22px;line-height:1.1}
+#lv-app .kpi span{font-size:12px;color:var(--mut)}
+#lv-app .kpi em{font-style:normal;font-size:11.5px;color:#86efac}
+#lv-app .wiz{display:grid;grid-template-columns:210px minmax(0,1fr);border-top:1px solid var(--line);margin-top:12px}
+#lv-app .steps{border-right:1px solid var(--line);padding:12px 8px}
+#lv-app .steps button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:9px;cursor:pointer;color:var(--mut);font-weight:600}
+#lv-app .steps button b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--s3);font-size:12px;color:#fff}
+#lv-app .steps button.on{color:#fff;background:var(--s2)}
+#lv-app .steps button.on b{background:var(--grad);color:#06140c}
+#lv-app .pane{padding:16px 18px;display:none}
+#lv-app .pane.on{display:block}
+#lv-app .pane h4{margin:0 0 12px;font-size:14px}
+#lv-app .f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+#lv-app .tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-bottom:12px}
+#lv-app .tpl{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#0d131c;cursor:pointer;text-align:left}
+#lv-app .tpl.on{border-color:var(--ac2);background:#19c2a012}
+#lv-app .tpl b{display:block;font-size:12.5px}
+#lv-app .tpl small{color:var(--dim);font-size:11.5px}
+#lv-app .win{display:flex;margin:8px 0 10px;height:48px;border-radius:10px;overflow:hidden;border:1px solid var(--line);font-size:11.5px}
+#lv-app .win div{display:grid;place-items:center;padding:0 8px;text-align:center}
+#lv-app .win .a{background:#0d131c;color:var(--dim);flex:2}
+#lv-app .win .b{background:#19c2a022;color:#a7f3e4;flex:3;border-left:2px solid var(--ac2);border-right:2px solid var(--ac2)}
+#lv-app .win .c{background:repeating-linear-gradient(45deg,#facc1522 0 6px,#facc150c 6px 12px);color:#fde68a;flex:1}
+#lv-app .acts2{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:8px}
+#lv-app .ac{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#0d131c}
+#lv-app .ac.on{border-color:#19c2a088;background:#19c2a00f}
+#lv-app .ac .h{display:flex;align-items:center;gap:8px}
+#lv-app .ac .h svg{width:18px;height:18px;color:#a7f3e4;flex:none}
+#lv-app .ac .h b{font-size:13px;flex:1}
+#lv-app .ac small{display:block;color:var(--dim);font-size:11.5px;margin-top:3px}
+#lv-app .ac .cfg{display:none;margin-top:8px;gap:6px;flex-direction:column}
+#lv-app .ac.on .cfg{display:flex}
+#lv-app .sw{width:36px;height:21px;border-radius:11px;background:#334155;position:relative;border:0;cursor:pointer;flex:none}
+#lv-app .sw::after{content:"";position:absolute;left:3px;top:3px;width:15px;height:15px;border-radius:50%;background:#fff;transition:left .15s}
+#lv-app .sw.on{background:var(--ac2)}
+#lv-app .sw.on::after{left:18px}
+#lv-app .sw[disabled]{opacity:.35;cursor:not-allowed}
+#lv-app .sum{background:#0b1017;border:1px solid var(--line);border-radius:10px;padding:12px;font:12px/1.6 "JetBrains Mono",Menlo,monospace;white-space:pre-wrap;color:#bfe8cb;overflow-wrap:anywhere}
+#lv-app .wfoot{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center}
+#lv-app .wfoot .out{margin-right:auto;font:12px "JetBrains Mono",Menlo,monospace;color:#a7f3e4}
+#lv-app .ai-ic{display:inline-flex;gap:5px}
+#lv-app .ai-ic svg{width:15px;height:15px;color:var(--mut)}
+@media(max-width:1100px){#lv-app .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){#lv-app .wiz{grid-template-columns:1fr}
+#lv-app .steps{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+#lv-app .steps button{white-space:nowrap}
+#lv-app .f3{grid-template-columns:1fr}}
+#lv-app .pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+#lv-app .pc{padding:16px;position:relative;overflow:hidden}
+#lv-app .pc::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c)}
+#lv-app .pc .h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#lv-app .pc .h .logo{width:38px;height:38px;font-size:12px}
+#lv-app .pc .h b{display:block;font-size:14.5px}
+#lv-app .pc .h small{color:var(--dim);font-size:11.5px}
+#lv-app .pc ul{margin:0 0 10px;padding:0;list-style:none}
+#lv-app .pc li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #1a2230;font-size:12.5px}
+#lv-app .pc li .mono{flex:1}
+#lv-app .pc .need{font-size:11.5px;color:var(--dim)}
+#lv-app .set{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 16px 16px}
+@media(max-width:900px){#lv-app .set{grid-template-columns:1fr 1fr}}
+#lv-app .gcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+#lv-app .gs{padding:16px}
+#lv-app .gs b{font-size:24px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#lv-app .gs h4{margin:4px 0 6px}
+#lv-app .gs p{margin:0;color:var(--mut);font-size:13px}
+#lv-app .flow{width:100%;height:auto;display:block;padding:8px 10px 14px}
+@media(max-width:900px){#lv-app .gcols{grid-template-columns:1fr}}
+#lv-app .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:40;width:min(1100px,calc(100% - 24px));background:#0f151ef0;border:1px solid #2b3647;border-radius:16px;backdrop-filter:blur(10px);box-shadow:0 20px 50px #000a}
+#lv-app .dbar{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer}
+#lv-app .dbar .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--grad);flex:none}
+#lv-app .dbar .dot svg{width:17px;height:17px;color:#06140c}
+#lv-app .dbar b{font-size:13.5px;white-space:nowrap}
+#lv-app .dbar .ctx{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#lv-app .dbody{display:none;height:min(44vh,400px);border-top:1px solid var(--line)}
+#lv-app .dock.open .dbody{display:grid;grid-template-columns:minmax(0,1fr) 250px}
+#lv-app .chat{display:flex;flex-direction:column;min-height:0}
+#lv-app .msgs{flex:1;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+#lv-app .msg{max-width:780px;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.55;white-space:pre-wrap}
+#lv-app .msg.u{align-self:flex-end;background:#16345e;border:1px solid #2f5ea3}
+#lv-app .msg.a{align-self:flex-start;background:var(--s2);border:1px solid var(--line)}
+#lv-app .msg code{background:#0b1017;border-radius:4px;padding:1px 5px;font-size:12px}
+#lv-app .msg .mini{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+#lv-app .ask{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+#lv-app .ask input{flex:1;background:#0b1017;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:14px}
+#lv-app .sugg{border-left:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+#lv-app .sugg h4{margin:0 0 4px;font-size:12px;color:var(--mut)}
+#lv-app .sugg button{text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12.5px;cursor:pointer}
+#lv-app .sugg button:hover{border-color:var(--ac2)}
+@media(max-width:800px){#lv-app .dock.open .dbody{grid-template-columns:1fr}
+#lv-app .sugg{display:none}}
+
+.top{}
+#lv-app .view{display:block;padding:14px 4px 110px}
+#lv-app a{color:inherit}
+#lv-app .tabs a{display:flex;align-items:center;gap:7px;color:var(--mut);padding:7px 14px;border-radius:9px;white-space:nowrap;font-weight:600;font-size:13px;text-decoration:none}
+#lv-app .tabs a svg{width:17px;height:17px;flex:none}
+#lv-app .tabs a:hover{color:var(--ink);background:var(--s2)}
+#lv-app .tabs a.on{background:var(--grad);color:#06140c;box-shadow:0 4px 18px #19c2a033}
+#lv-app .appbar{position:relative;border-radius:14px;border:1px solid var(--line);margin-top:8px;height:auto}
+#lv-app .brand img{width:30px;height:30px;border-radius:50%}
+#lv-app .btn.big{min-height:46px;padding:0 20px}
+#lv-app .grow{flex:1}
+#lv-app .mut{color:var(--mut)}#lv-app .sm{font-size:12px}
+#lv-app .err{padding:12px 14px;color:#fca5a5;font-size:12.5px;overflow-wrap:anywhere}#lv-app .err.sm{padding:4px 8px}
+#lv-app .errt{color:#fca5a5}#lv-app .warnt{color:#fde68a}
+#lv-app .ld{font-size:12px;color:var(--dim);padding:4px 8px}
+#lv-app .custom{display:flex;gap:6px}#lv-app .custom input{background:#0b1017;border:1px solid var(--line);border-radius:10px;padding:0 8px;min-height:46px;color:var(--ink);color-scheme:dark}
+#lv-app .spin{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #19c2a055;border-top-color:var(--ac2);animation:lvspin .8s linear infinite;vertical-align:-2px}
+@keyframes lvspin{to{transform:rotate(360deg)}}
+#lv-app .lv-modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:1000;padding:16px}
+#lv-app .mbox{width:min(680px,100%);padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+#lv-app .mbox h3{padding:0}
+#lv-app .btns{display:flex;gap:8px;justify-content:flex-end}
+#lv-app .out{font-size:12px;color:#a7f3e4}
+#lv-app .f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+#lv-app .chk{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mut)}
+#lv-app .msg.wait{opacity:.7}#lv-app .msg.bad{border-color:#ef535066;color:#fecaca}
+#lv-app .dock{z-index:900}
+#lv-app .pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;padding:12px 14px 14px}
+#lv-app .pc{background:#0d131c;border:1px solid var(--line);border-radius:12px}
+#lv-app .pc li a{flex:1;text-decoration:none;color:#d2dae4}
+#lv-app .setg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:12px 14px 14px}
+#lv-app .tile{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0d131c;text-decoration:none}
+#lv-app .tile svg{width:20px;height:20px;color:var(--ac2)}#lv-app .tile b{font-size:14px}#lv-app .tile span{font-size:12.5px;color:var(--mut)}
+#lv-app .tile:hover{border-color:var(--ac2)}
+#lv-app .card{margin-bottom:14px}
+#lv-app .pad{padding:0 16px 16px;margin:8px 0 0;color:var(--mut)}
+#lv-app img.flow{width:100%;height:auto;display:block;padding:8px 10px 14px}
+@media(max-width:900px){#lv-app .setg{grid-template-columns:1fr 1fr}#lv-app .f3{grid-template-columns:1fr}}
+#lv-app .pc li a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lv-app .pc li .sm{max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lv-app .pc li .badge{white-space:nowrap}

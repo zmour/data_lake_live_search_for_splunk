@@ -1,0 +1,742 @@
+{
+ "pages": {
+  "configuration": {
+   "title": "Settings",
+   "description": "Accounts are read from the Splunk add-ons already installed (AWS, Microsoft Cloud Services, Google Cloud Platform, DB Connect). Add one here only when no add-on holds it.",
+   "tabs": [
+    {
+     "name": "account",
+     "title": "AWS / S3-compatible",
+     "table": {
+      "actions": [
+       "edit",
+       "delete",
+       "clone"
+      ],
+      "header": [
+       {
+        "label": "Name",
+        "field": "name"
+       },
+       {
+        "label": "Key ID",
+        "field": "key_id"
+       },
+       {
+        "label": "Region category",
+        "field": "category"
+       },
+       {
+        "label": "Endpoint",
+        "field": "endpoint"
+       }
+      ]
+     },
+     "entity": [
+      {
+       "type": "text",
+       "label": "Name",
+       "field": "name",
+       "required": true,
+       "validators": [
+        {
+         "type": "regex",
+         "errorMsg": "Name must begin with a letter and use only letters, digits, underscores and hyphens.",
+         "pattern": "^[a-zA-Z][\\w-]*$"
+        },
+        {
+         "type": "string",
+         "errorMsg": "Length should be between 1 and 64",
+         "minLength": 1,
+         "maxLength": 64
+        }
+       ],
+       "help": "A unique name for the AWS account."
+      },
+      {
+       "type": "text",
+       "label": "Key ID",
+       "field": "key_id",
+       "required": true,
+       "validators": [
+        {
+         "type": "regex",
+         "pattern": "^[\\w+/=.\\-]{3,256}$",
+         "errorMsg": "Enter the access key ID."
+        }
+       ],
+       "help": "AWS access key ID, or the access key of an S3-compatible store."
+      },
+      {
+       "type": "text",
+       "label": "Secret Key",
+       "field": "secret_key",
+       "required": true,
+       "encrypted": true,
+       "validators": [
+        {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 256,
+         "errorMsg": "Enter the secret access key."
+        }
+       ]
+      },
+      {
+       "type": "singleSelect",
+       "label": "Region Category",
+       "field": "category",
+       "required": true,
+       "defaultValue": "1",
+       "options": {
+        "disableSearch": true,
+        "autoCompleteFields": [
+         {
+          "value": "1",
+          "label": "Global"
+         },
+         {
+          "value": "2",
+          "label": "GovCloud"
+         },
+         {
+          "value": "4",
+          "label": "China"
+         }
+        ]
+       },
+       "validators": [
+        {
+         "type": "regex",
+         "pattern": "^(1|2|4)$",
+         "errorMsg": "Pick a region category."
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "label": "Default region",
+       "field": "region",
+       "required": false,
+       "defaultValue": "us-east-1",
+       "validators": [
+        {
+         "type": "regex",
+         "pattern": "^[a-z0-9-]{2,40}$",
+         "errorMsg": "Enter a region such as eu-west-1 (or auto for Cloudflare R2)."
+        }
+       ],
+       "help": "Used for STS and when a bucket region cannot be found."
+      },
+      {
+       "type": "text",
+       "label": "Endpoint (S3-compatible only)",
+       "field": "endpoint",
+       "required": false,
+       "help": "Leave empty for AWS. MinIO https://minio.example.com:9000 \u00b7 Wasabi https://s3.eu-central-1.wasabisys.com \u00b7 Cloudflare R2 https://<account>.r2.cloudflarestorage.com \u00b7 OCI https://<namespace>.compat.objectstorage.<region>.oraclecloud.com \u00b7 Backblaze https://s3.<region>.backblazeb2.com \u00b7 IBM COS \u00b7 Alibaba OSS \u00b7 DigitalOcean Spaces",
+       "validators": [
+        {
+         "type": "regex",
+         "pattern": "^$|^https?://[\\w.\\-:]+(/.*)?$",
+         "errorMsg": "Enter an http(s) URL."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "azure",
+     "title": "Azure storage account",
+     "table": {
+      "actions": [
+       "edit",
+       "delete",
+       "clone"
+      ],
+      "header": [
+       {
+        "label": "Name",
+        "field": "name"
+       },
+       {
+        "label": "Storage account",
+        "field": "account_name"
+       },
+       {
+        "label": "Auth",
+        "field": "auth_type"
+       }
+      ]
+     },
+     "entity": [
+      {
+       "type": "text",
+       "label": "Name",
+       "field": "name",
+       "required": true,
+       "validators": [
+        {
+         "type": "regex",
+         "errorMsg": "Name must begin with a letter and use only letters, digits, underscores and hyphens.",
+         "pattern": "^[a-zA-Z][\\w-]*$"
+        },
+        {
+         "type": "string",
+         "errorMsg": "Length should be between 1 and 64",
+         "minLength": 1,
+         "maxLength": 64
+        }
+       ],
+       "help": "A unique name for the AWS account."
+      },
+      {
+       "type": "text",
+       "label": "Storage account name",
+       "field": "account_name",
+       "required": true,
+       "validators": [
+        {
+         "type": "regex",
+         "pattern": "^[a-z0-9]{3,24}$",
+         "errorMsg": "3 to 24 lower-case letters and digits."
+        }
+       ],
+       "help": "Blob or ADLS Gen2 account. Only needed when the Splunk Add-on for Microsoft Cloud Services does not hold it."
+      },
+      {
+       "type": "singleSelect",
+       "label": "Auth",
+       "field": "auth_type",
+       "required": true,
+       "defaultValue": "key",
+       "options": {
+        "disableSearch": true,
+        "autoCompleteFields": [
+         {
+          "value": "key",
+          "label": "Access key"
+         },
+         {
+          "value": "sas",
+          "label": "SAS token (read + list)"
+         },
+         {
+          "value": "none",
+          "label": "None (public container)"
+         }
+        ]
+       }
+      },
+      {
+       "type": "text",
+       "label": "Access key or SAS token",
+       "field": "account_secret",
+       "required": false,
+       "encrypted": true
+      },
+      {
+       "type": "singleSelect",
+       "label": "Cloud",
+       "field": "account_class_type",
+       "required": true,
+       "defaultValue": "1",
+       "options": {
+        "disableSearch": true,
+        "autoCompleteFields": [
+         {
+          "value": "1",
+          "label": "Azure public"
+         },
+         {
+          "value": "2",
+          "label": "Azure Government"
+         },
+         {
+          "value": "4",
+          "label": "Azure China"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "gcp",
+     "title": "Google service account",
+     "table": {
+      "actions": [
+       "edit",
+       "delete",
+       "clone"
+      ],
+      "header": [
+       {
+        "label": "Name",
+        "field": "name"
+       },
+       {
+        "label": "Project",
+        "field": "project"
+       }
+      ]
+     },
+     "entity": [
+      {
+       "type": "text",
+       "label": "Name",
+       "field": "name",
+       "required": true,
+       "validators": [
+        {
+         "type": "regex",
+         "errorMsg": "Name must begin with a letter and use only letters, digits, underscores and hyphens.",
+         "pattern": "^[a-zA-Z][\\w-]*$"
+        },
+        {
+         "type": "string",
+         "errorMsg": "Length should be between 1 and 64",
+         "minLength": 1,
+         "maxLength": 64
+        }
+       ],
+       "help": "A unique name for the AWS account."
+      },
+      {
+       "type": "text",
+       "label": "Project ID",
+       "field": "project",
+       "required": false,
+       "help": "Defaults to the project of the key."
+      },
+      {
+       "type": "textarea",
+       "label": "Service account key (JSON)",
+       "field": "service_account_json",
+       "required": true,
+       "encrypted": true,
+       "help": "Needs roles/storage.objectViewer (GCS) and roles/bigquery.dataViewer + jobUser (BigQuery). Only needed when the Splunk Add-on for Google Cloud Platform does not hold it."
+      }
+     ]
+    },
+    {
+     "name": "iam_role",
+     "title": "IAM Role",
+     "table": {
+      "actions": [
+       "edit",
+       "delete",
+       "clone"
+      ],
+      "header": [
+       {
+        "label": "Name",
+        "field": "name"
+       },
+       {
+        "label": "Role ARN",
+        "field": "arn"
+       }
+      ]
+     },
+     "entity": [
+      {
+       "type": "text",
+       "label": "Name",
+       "field": "name",
+       "required": true,
+       "validators": [
+        {
+         "type": "regex",
+         "errorMsg": "Name must begin with a letter and use only letters, digits, underscores and hyphens.",
+         "pattern": "^[a-zA-Z][\\w-]*$"
+        },
+        {
+         "type": "string",
+         "errorMsg": "Length should be between 1 and 64",
+         "minLength": 1,
+         "maxLength": 64
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "label": "Role ARN",
+       "field": "arn",
+       "required": true,
+       "validators": [
+        {
+         "type": "regex",
+         "pattern": "^arn:aws(-cn|-us-gov)?:iam::\\d{12}:role/[\\w+=,.@/-]+$",
+         "errorMsg": "Enter a role ARN such as arn:aws:iam::<account-id>:role/<name>."
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "label": "External ID",
+       "field": "external_id",
+       "required": false,
+       "encrypted": true,
+       "help": "Optional. Stored encrypted.",
+       "validators": [
+        {
+         "type": "string",
+         "minLength": 0,
+         "maxLength": 1224,
+         "errorMsg": "External ID is too long."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "general",
+     "title": "General",
+     "entity": [
+      {
+       "type": "text",
+       "label": "Delivery delay (minutes)",
+       "field": "delay",
+       "defaultValue": "5",
+       "required": true,
+       "help": "Clouds write log files a few minutes after the events. Alerts end their window this many minutes ago so late files are not missed.",
+       "validators": [
+        {
+         "type": "number",
+         "range": [
+          0,
+          1440
+         ],
+         "isInteger": true
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "label": "Max files per read",
+       "field": "max_files",
+       "defaultValue": "100",
+       "required": true,
+       "validators": [
+        {
+         "type": "number",
+         "range": [
+          1,
+          10000
+         ],
+         "isInteger": true
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "label": "Max events per read",
+       "field": "max_events",
+       "defaultValue": "10000",
+       "required": true,
+       "validators": [
+        {
+         "type": "number",
+         "range": [
+          1,
+          1000000
+         ],
+         "isInteger": true
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "label": "Max MB per file",
+       "field": "max_mb",
+       "defaultValue": "50",
+       "required": true,
+       "validators": [
+        {
+         "type": "number",
+         "range": [
+          1,
+          2048
+         ],
+         "isInteger": true
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "label": "Parallel downloads",
+       "field": "workers",
+       "defaultValue": "8",
+       "required": true,
+       "help": "Files and sources read at the same time. Higher is faster, but uses more search head CPU.",
+       "validators": [
+        {
+         "type": "number",
+         "range": [
+          1,
+          32
+         ],
+         "isInteger": true
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "label": "Max roots per account when searching all",
+       "field": "max_roots",
+       "defaultValue": "25",
+       "required": true,
+       "validators": [
+        {
+         "type": "number",
+         "range": [
+          1,
+          1000
+         ],
+         "isInteger": true
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "label": "Athena workgroup",
+       "field": "athena_workgroup",
+       "defaultValue": "primary",
+       "required": false
+      },
+      {
+       "type": "text",
+       "label": "Athena output location (optional)",
+       "field": "athena_output",
+       "required": false,
+       "help": "s3://bucket/prefix/ when the workgroup has none."
+      }
+     ]
+    },
+    {
+     "name": "ai",
+     "title": "AI assistant",
+     "entity": [
+      {
+       "type": "singleSelect",
+       "label": "Model",
+       "field": "provider",
+       "defaultValue": "auto",
+       "required": true,
+       "options": {
+        "disableSearch": true,
+        "autoCompleteFields": [
+         {
+          "value": "auto",
+          "label": "Automatic: Splunk AI Toolkit default LLM when installed"
+         },
+         {
+          "value": "aitoolkit",
+          "label": "Splunk AI Toolkit only"
+         },
+         {
+          "value": "openai",
+          "label": "OpenAI-compatible (OpenAI, Ollama, LM Studio, vLLM, llama.cpp, Groq\u2026)"
+         },
+         {
+          "value": "azure_openai",
+          "label": "Azure OpenAI"
+         },
+         {
+          "value": "anthropic",
+          "label": "Anthropic"
+         },
+         {
+          "value": "bedrock",
+          "label": "AWS Bedrock (account of the Splunk Add-on for AWS)"
+         },
+         {
+          "value": "off",
+          "label": "Off"
+         }
+        ]
+       }
+      },
+      {
+       "type": "text",
+       "label": "AI Toolkit connection (optional)",
+       "field": "connection",
+       "required": false,
+       "help": "Name of a connection of the AI Toolkit. Empty = its default LLM."
+      },
+      {
+       "type": "text",
+       "label": "Endpoint",
+       "field": "endpoint",
+       "required": false,
+       "help": "OpenAI-compatible base URL (e.g. https://api.openai.com/v1, http://ollama:11434/v1) or Azure OpenAI resource URL."
+      },
+      {
+       "type": "text",
+       "label": "Model / deployment",
+       "field": "model",
+       "required": false,
+       "help": "e.g. gpt-4o-mini, llama3.1, claude-sonnet-4-5, anthropic.claude-3-5-sonnet-20240620-v1:0"
+      },
+      {
+       "type": "text",
+       "label": "API key",
+       "field": "api_key",
+       "required": false,
+       "encrypted": true
+      },
+      {
+       "type": "text",
+       "label": "Azure OpenAI API version",
+       "field": "api_version",
+       "defaultValue": "2024-06-01",
+       "required": false
+      },
+      {
+       "type": "text",
+       "label": "Bedrock: AWS account (account or account:role)",
+       "field": "aws_account",
+       "required": false
+      },
+      {
+       "type": "text",
+       "label": "Bedrock: region",
+       "field": "region",
+       "defaultValue": "us-east-1",
+       "required": false
+      },
+      {
+       "type": "checkbox",
+       "label": "Mask IPs, e-mails and account IDs before sending",
+       "field": "mask",
+       "defaultValue": true
+      },
+      {
+       "type": "text",
+       "label": "Max context sent (KB)",
+       "field": "max_context_kb",
+       "defaultValue": "24",
+       "required": false,
+       "validators": [
+        {
+         "type": "number",
+         "range": [
+          1,
+          512
+         ],
+         "isInteger": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "proxy",
+     "title": "Proxy",
+     "entity": [
+      {
+       "type": "checkbox",
+       "label": "Enable",
+       "field": "proxy_enabled"
+      },
+      {
+       "type": "text",
+       "label": "Host",
+       "validators": [
+        {
+         "type": "string",
+         "errorMsg": "Max host length is 4096",
+         "minLength": 1,
+         "maxLength": 4096
+        },
+        {
+         "type": "regex",
+         "errorMsg": "Enter a host name or IP address, such as proxy.example.com.",
+         "pattern": "^[a-zA-Z0-9][\\w.-]*$"
+        }
+       ],
+       "field": "proxy_url",
+       "required": true
+      },
+      {
+       "type": "text",
+       "label": "Port",
+       "validators": [
+        {
+         "type": "number",
+         "range": [
+          1,
+          65535
+         ],
+         "isInteger": true
+        }
+       ],
+       "field": "proxy_port",
+       "required": true
+      }
+     ]
+    },
+    {
+     "name": "logging",
+     "title": "Logging",
+     "entity": [
+      {
+       "type": "singleSelect",
+       "label": "Log level",
+       "options": {
+        "disableSearch": true,
+        "autoCompleteFields": [
+         {
+          "value": "DEBUG",
+          "label": "DEBUG"
+         },
+         {
+          "value": "INFO",
+          "label": "INFO"
+         },
+         {
+          "value": "WARNING",
+          "label": "WARNING"
+         },
+         {
+          "value": "ERROR",
+          "label": "ERROR"
+         },
+         {
+          "value": "CRITICAL",
+          "label": "CRITICAL"
+         }
+        ]
+       },
+       "defaultValue": "ERROR",
+       "field": "loglevel",
+       "required": true,
+       "validators": [
+        {
+         "type": "regex",
+         "errorMsg": "Log level must be one of: DEBUG, INFO, WARNING, ERROR, CRITICAL",
+         "pattern": "^DEBUG|INFO|WARNING|ERROR|CRITICAL$"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "meta": {
+  "name": "s3_live_search_for_splunk",
+  "restRoot": "s3_live_search_for_splunk",
+  "version": "1.1.0",
+  "displayName": "Data Lake Live Search for Splunk",
+  "schemaVersion": "0.0.10",
+  "supportedThemes": [
+   "light",
+   "dark"
+  ],
+  "supportedPythonVersion": [
+   "3.13"
+  ],
+  "_uccVersion": "6.6.1"
+ }
+}

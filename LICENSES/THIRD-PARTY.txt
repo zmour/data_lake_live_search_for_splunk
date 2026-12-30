@@ -1,0 +1,10 @@
+Third-party libraries shipped in lib/ (installed by the UCC build):
+- splunk-sdk (splunklib) - Apache License 2.0 - https://github.com/splunk/splunk-sdk-python
+- solnlib - Apache License 2.0 - https://github.com/splunk/addonfactory-solutions-library-python
+- splunktaucclib - Apache License 2.0 - https://github.com/splunk/addonfactory-ucc-library
+- PySocks - BSD 3-Clause - https://github.com/Anorov/PySocks
+- urllib3 - MIT - https://github.com/urllib3/urllib3
+- defusedxml - Python Software Foundation License - https://github.com/tiran/defusedxml
+- sortedcontainers - Apache License 2.0 - https://github.com/grantjenks/python-sortedcontainers
+- typing_extensions - Python Software Foundation License - https://github.com/python/typing_extensions
+The app icon is drawn from the Amazon S3 glyph of the AWS Architecture Icons. Amazon S3 and AWS are trademarks of Amazon.com, Inc. or its affiliates.

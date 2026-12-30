@@ -1,0 +1,4 @@
+splunk-sdk
+solnlib
+splunktaucclib
+PySocks

@@ -1,0 +1,10 @@
+<dashboard version="1.1" theme="dark" script="live_app.js" stylesheet="live_app.css" hideEdit="true" hideTitle="true" hideFilters="true">
+  <label>Browse (1.0, now Explore)</label>
+  <row>
+    <panel>
+      <html>
+        <div id="lv-root" data-view="explore"></div>
+      </html>
+    </panel>
+  </row>
+</dashboard>
