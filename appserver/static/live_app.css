@@ -1,4 +1,4 @@
-/* Data Lake Live Search for Splunk 1.1.0 */
+/* Data Lake Live Search for Splunk 1.1.1 */
 .dashboard-body,.dashboard-panel,.dashboard-row,.panel-body,.panel-element-row{background:#0A0E14!important;padding:0!important;border:0!important}
 .dashboard-header{display:none!important}
 #lv-app{background:radial-gradient(1200px 500px at 80% -10%,#19c2a014,transparent 60%),var(--bg);padding:0 16px 84px;min-height:100vh}

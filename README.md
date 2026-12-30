@@ -12,7 +12,7 @@ Search, explore and alert on logs that sit in cloud storage and data lakes **wit
 
 ## Download
 
-- **Latest version:** [data_lake_live_search_for_splunk-1.1.0.tgz](dist/data_lake_live_search_for_splunk-1.1.0.tgz)
+- **Latest version:** [data_lake_live_search_for_splunk-1.1.1.tgz](dist/data_lake_live_search_for_splunk-1.1.1.tgz)
 - **Splunkbase:** https://splunkbase.splunk.com/app/11200 (waiting for Splunk's validation)
 
 Install it like any Splunk app: *Apps › Manage Apps › Install app from file* on Splunk Enterprise, or as a private app on Splunk Cloud. The app ID is `data_lake_live_search_for_splunk`, separate from the earlier S3 Live Search for Splunk; both can be installed side by side.

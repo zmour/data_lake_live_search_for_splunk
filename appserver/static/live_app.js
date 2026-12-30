@@ -1,4 +1,4 @@
-/* Data Lake Live Search for Splunk 1.1.0 — Explore, Alerts, Sources and Guide pages, plus the AI assistant.
+/* Data Lake Live Search for Splunk 1.1.1 — Explore, Alerts, Sources and Guide pages, plus the AI assistant.
    Plain DOM, no external library. Every read goes through the app's search commands
    (livesources, livels, livesearch, livequery, liveai); nothing is indexed unless the user asks. */
 (function () {
@@ -81,7 +81,7 @@
   /* ------------------------------------------------------------ shell */
   var TABS = [["explore", "Explore", "explore"], ["alerts", "Alerts", "alert"], ["sources", "Sources", "plug"], ["guide", "Guide", "guide"]];
   function shell(root, view) {
-    root.innerHTML = '<div id="lv-app"><header class="appbar"><span class="brand"><img alt="" src="' + STATIC + 'appIcon_2x.png"><span>Data Lake Live Search<small>S3 · Azure · GCP · Athena · BigQuery · Snowflake · 1.1.0</small></span></span>' +
+    root.innerHTML = '<div id="lv-app"><header class="appbar"><span class="brand"><img alt="" src="' + STATIC + 'appIcon_2x.png"><span>Data Lake Live Search<small>S3 · Azure · GCP · Athena · BigQuery · Snowflake · 1.1.1</small></span></span>' +
       '<nav class="tabs">' + TABS.map(function (t) { return '<a href="' + t[0] + '" class="' + (t[0] === view ? "on" : "") + '">' + ic(t[2]) + t[1] + "</a>"; }).join("") +
       '<a href="configuration">' + ic("gear") + "Settings</a></nav>" +
       '<span class="stats" id="lvStats"><span class="chip"><i></i>reading sources…</span></span></header><main class="view" id="lvView"></main></div>';
