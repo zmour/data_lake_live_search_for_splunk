@@ -69,6 +69,7 @@ class Client:
         self.opener = opener or build_opener()
         self.timeout = timeout
         self._regions = {}
+        self.path_style = True  # S3-compatible stores: bucket in the path unless the connection says otherwise
 
     # -- transport ---------------------------------------------------------
     def _call(self, method, url, region, service, headers=None):
@@ -112,6 +113,9 @@ class Client:
         q = ("?" + urlencode(query, quote_via=quote)) if query else ""
         path = quote(key, safe="/~")
         if self.endpoint:
+            if not self.path_style:
+                scheme, _, host = self.endpoint.partition("://")
+                return f"{scheme}://{bucket}.{host}/{path}{q}"
             return f"{self.endpoint}/{bucket}/{path}{q}"
         if "." in bucket:  # dotted names break the TLS wildcard of virtual-hosted URLs
             return f"https://s3.{region}.{self.suffix}/{bucket}/{path}{q}"

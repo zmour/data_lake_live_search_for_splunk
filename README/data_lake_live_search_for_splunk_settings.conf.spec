@@ -27,3 +27,7 @@ aws_account = <string>
 region = <string>
 mask = <bool>
 max_context_kb = <integer>
+
+[sources]
+providers_off = <string>  source types hidden from Explore, comma-separated
+hidden = <string>  provider:connection pairs hidden from Explore, comma-separated

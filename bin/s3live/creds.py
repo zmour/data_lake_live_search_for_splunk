@@ -162,11 +162,13 @@ def client(rest, account_name, role_name=None, timeout=30, endpoint=None):
     """Signed S3 client for an account (and optional IAM role), through the proxy of the add-on that owns it."""
     from .aws import Client, build_opener
     acc = pick(accounts(rest), account_name, "account")
-    if acc["iam"]:
-        raise CredError(f"Account '{acc['name']}' uses an EC2 instance role, which this app does not support. "
-                        "Use an account with an access key, or an IAM role.")
-    kid, sk = keys(rest, acc)
-    c = Client(kid, sk, category=acc["category"], region=acc["region"],
+    tok = None
+    if acc["iam"]:  # add-on account that uses the EC2 instance role: same credentials, from the metadata service
+        from .conns import aws_instance_creds
+        kid, sk, tok, _ = aws_instance_creds()
+    else:
+        kid, sk = keys(rest, acc)
+    c = Client(kid, sk, tok, category=acc["category"], region=acc["region"],
                opener=build_opener(proxy(rest, acc["app"])), timeout=timeout, endpoint=endpoint or acc.get("endpoint"))
     if role_name:
         r = pick(roles(rest), role_name, "IAM role")

@@ -264,3 +264,31 @@
 #lv-app .pc li a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lv-app .pc li .sm{max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lv-app .pc li .badge{white-space:nowrap}
+/* Sources: selection and connection popup */
+#lv-app .pc.off{opacity:.55}
+#lv-app .pc .h .chk{margin-left:auto}
+#lv-app .pc li{align-items:flex-start}
+#lv-app .pc li.dim .ci{opacity:.5}
+#lv-app .pc li input[type=checkbox]{margin-top:3px;accent-color:var(--ac2);width:16px;height:16px;flex:none}
+#lv-app .pc .ci{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#lv-app .pc .ci b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lv-app .pc .ci .mut{white-space:normal;line-height:1.35}
+#lv-app .errl{color:#fca5a5;font-size:11.5px;white-space:normal;word-break:break-word}
+#lv-app .good{color:#86efac}
+#lv-app .mbox.wide{width:min(860px,100%);max-height:calc(100vh - 32px);overflow:auto}
+#lv-app .mlab{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+#lv-app .meths{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+#lv-app .meth{text-align:left;background:#0d131c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:4px}
+#lv-app .meth b{font-size:13px}
+#lv-app .meth small{color:var(--dim);font-size:11.5px;line-height:1.35}
+#lv-app .meth.on{border-color:var(--ac2);box-shadow:0 0 0 1px var(--ac2) inset;background:#0f1f1d}
+#lv-app .meth:focus-visible,#lv-app .sw:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+#lv-app .mf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#lv-app .mf .inp:has(textarea){grid-column:1/-1}
+#lv-app .out{min-height:18px;font-size:12.5px;white-space:pre-wrap}
+@media (max-width:720px){#lv-app .mf{grid-template-columns:1fr}}
+#lv-app .pc li{flex-wrap:wrap;align-items:center}
+#lv-app .pc li .nm{flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lv-app .pc li .meta{flex-basis:100%;padding-left:24px;color:var(--dim);font-size:11.5px;display:flex;flex-direction:column;gap:2px}
+#lv-app .pc li.dim .nm,#lv-app .pc li.dim .meta{opacity:.5}
+#lv-app .hintl{color:#fcd34d;font-size:11.5px}

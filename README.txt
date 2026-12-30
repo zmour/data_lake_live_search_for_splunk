@@ -7,12 +7,22 @@ Search, explore and alert on logs that sit in cloud storage and data lakes **wit
 Sources: Amazon S3, S3-compatible storage (MinIO, Wasabi, Cloudflare R2, OCI, Backblaze B2, IBM COS, Alibaba OSS, DigitalOcean Spaces), Azure Blob Storage and ADLS Gen2, Google Cloud Storage, AWS Athena (Glue catalog), Google BigQuery and Snowflake.
 
 ## How it works
-1. **Detection.** The app reuses the connections already configured on this search head, read only:
-   - Splunk Add-on for AWS: accounts and IAM roles (S3 and Athena).
+1. **Sources.** The app reuses the connections already configured on this search head, read only:
+   - Splunk Add-on for AWS: accounts (access key or EC2 instance role) and IAM roles (S3 and Athena).
    - Splunk Add-on for Microsoft Cloud Services: storage accounts (key or SAS) and Azure app accounts (service principal).
    - Splunk Add-on for Google Cloud Platform: service-account credentials (Cloud Storage and BigQuery).
    - Splunk DB Connect: Snowflake connections (queries run through `dbxquery`).
-   - Their proxy settings are reused too. Nothing to configure when one of these is set up. Otherwise add an account in **Settings** (AWS / S3-compatible, Azure, Google Cloud).
+   The **Sources** page shows, for each add-on, whether it is installed and enabled, how many connections it holds and how many the app can actually read (with the reason when it cannot, for example a role without `list_storage_passwords`). Tick the source types and connections the Explore tree should show. **Add connection** opens a form per source with its authentication methods:
+   | Source | Methods |
+   |---|---|
+   | AWS S3 | access key (+ session token), assume IAM role (from a key, an add-on account or the instance profile, external ID supported), instance profile (EC2/ECS), web identity (EKS IRSA) |
+   | S3-compatible | access key, with endpoint presets (MinIO, Wasabi, Cloudflare R2, OCI, Backblaze B2, IBM COS, Alibaba OSS, DigitalOcean Spaces, Ceph) and path-style addressing |
+   | Azure Blob / ADLS Gen2 | storage account key, SAS, service principal (secret or certificate), managed identity, connection string; public, Government or China cloud |
+   | Google Cloud Storage | service account key, HMAC keys, attached service account (GCE/GKE) |
+   | AWS Athena | an AWS connection, work group, results location |
+   | Google BigQuery | service account key, a Google connection, attached service account |
+   | Snowflake | DB Connect connection, key pair (JWT), OAuth token |
+   Secrets are stored encrypted in Splunk (storage/passwords) and never shown again. **Save and test** reports the service's own error and a hint (wrong region, path-style, expired token, missing permission, proxy…). Each connection can limit the buckets, containers, datasets or schemas it shows; plain names are used as given, so a bucket can be read without the right to list buckets.
 2. **Explore.** One tree for every origin: source type › account › bucket, container, dataset or schema › folder › file or table. Click any level to scope the search. Search with keywords or `field=value`, or switch to SPL. Filter on failures, read a histogram by source, open an event to see its fields, and use the **Fields** and **Origins** panels to drill down.
 3. **Alerts.** A 6-step wizard (origin, detection templates per source, schedule, trigger, actions, review) creates ordinary scheduled saved searches. Every alert action installed on the stack is offered (email, webhook, log event, lookup, ES findings and risk, SOAR, ServiceNow, Teams, Slack, PagerDuty…). **Test now** runs a dry run of the exact window.
 4. **Delivery delay.** Cloud providers deliver log files a few minutes late. The default delay is **5 minutes** (Settings › General): alerts read `earliest=-(delay+window)`, `latest=-delay`, so a late file is never skipped between two runs.

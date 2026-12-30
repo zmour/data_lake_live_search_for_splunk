@@ -79,7 +79,8 @@ def level(client, provider, root, prefix, et, lt, limit, indexed=()):
 
 def plan(rest, service, provider, account, root, prefix, match, et, lt, cfg, warn):
     """Files of the period across every matching connection and root, newest first."""
-    conns = [c for c in sources.connections(rest, None if provider in (None, "", "*") else provider)
+    wild = account in (None, "", "*") or "*" in (account or "")  # a named connection is read even if unticked in Sources
+    conns = [c for c in sources.connections(rest, None if provider in (None, "", "*") else provider, shown=wild)
              if c["kind"] == "object" and matches(account, c["name"])]
     if not conns:
         warn("No object storage connection matches. Run | livesources to see what was detected.")

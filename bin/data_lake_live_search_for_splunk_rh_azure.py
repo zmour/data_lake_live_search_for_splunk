@@ -17,6 +17,24 @@ util.remove_http_proxy_env_vars()
 
 special_fields = [
     field.RestField(
+        'name',
+        required=True,
+        encrypted=False,
+        default=None,
+        validator=validator.AllOf(
+            validator.Pattern(
+                regex=r"""^[a-zA-Z][\w.-]*$""",
+            ),
+            validator.String(
+                max_len=64,
+                min_len=1,
+            )
+        )
+    )
+]
+
+fields = [
+    field.RestField(
         'account_name',
         required=True,
         encrypted=False,

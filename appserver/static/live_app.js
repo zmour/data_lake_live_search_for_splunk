@@ -89,7 +89,7 @@
     return $("#lvView");
   }
   var SOURCES = null;
-  function sources() { return cached("sources", function () { return run("| livesources"); }).then(function (r) { SOURCES = r.rows; return r; }); }
+  function sources() { return cached("sources", function () { return run("| livesources shown=true"); }).then(function (r) { SOURCES = r.rows; return r; }); }
   function stats() {
     sources().then(function (r) {
       var n = new Set(r.rows.map(function (x) { return x.provider; })).size;
@@ -498,22 +498,174 @@
   }
 
   /* ------------------------------------------------------------ Sources */
+  /* Auth methods per source. Fields: [name, label, type, hint]; type "secret" is posted once and stored encrypted, never read back. */
+  var REG = { t: "select", o: "", n: "region", l: "Region", h: "e.g. eu-west-1" };
+  var AUTH = {
+    aws: [
+      ["access_key", "Access key", "IAM user access key. Add a session token for temporary credentials (AWS SSO, STS).", [["key_id", "Access key ID"], ["secret", "Secret access key", "secret"], ["session_token", "Session token (optional)", "secret"]]],
+      ["assume_role", "Assume IAM role", "STS AssumeRole from a base credential: an access key saved here, an add-on account, or the instance profile. External ID supported.", [["base", "Base credential", "base"], ["role_arn", "Role ARN", "", "arn:aws:iam::111122223333:role/LogReader"], ["external_id", "External ID (optional)"], ["session_name", "Session name (optional)", "", "splunk-live-search"]]],
+      ["instance_profile", "Instance profile (EC2 / ECS role)", "Splunk Enterprise running on AWS: credentials come from the instance metadata service (IMDSv2). Not available on Splunk Cloud.", []],
+      ["web_identity", "Web identity (EKS IRSA)", "Splunk running on EKS with IAM roles for service accounts: the pod's web identity token is exchanged for the role.", [["role_arn", "Role ARN"], ["token_file", "Token file (optional)", "", "$AWS_WEB_IDENTITY_TOKEN_FILE"]]]
+    ],
+    s3compat: [["access_key", "Access key", "Access key and secret of the storage service.", [["key_id", "Access key ID"], ["secret", "Secret key", "secret"]]]],
+    azure: [
+      ["account_key", "Storage account key", "Shared key of one storage account.", [["account_name", "Storage account"], ["account_key", "Account key", "secret"]]],
+      ["sas", "SAS token", "Shared access signature with read and list permissions on the containers.", [["account_name", "Storage account"], ["sas_token", "SAS token", "secret", "sv=2022-11-02&ss=b&srt=co&sp=rl&…"]]],
+      ["sp_secret", "Service principal (client secret)", "Microsoft Entra ID app registration with the Storage Blob Data Reader role. Leave the account empty to list every storage account it can see.", [["tenant_id", "Tenant ID"], ["client_id", "Client ID"], ["client_secret", "Client secret", "secret"], ["account_name", "Storage account (optional)"]]],
+      ["sp_cert", "Service principal (certificate)", "Same as above, authenticated with a certificate instead of a secret.", [["tenant_id", "Tenant ID"], ["client_id", "Client ID"], ["certificate", "Certificate and private key (PEM)", "secretarea"], ["account_name", "Storage account (optional)"]]],
+      ["managed_identity", "Managed identity", "Splunk Enterprise running on an Azure VM or AKS: no secret stored. Give a client ID for a user-assigned identity.", [["client_id", "Client ID (optional)"], ["account_name", "Storage account (optional)"]]],
+      ["connection_string", "Connection string", "The storage account connection string from the Azure portal.", [["connection_string", "Connection string", "secret"]]]
+    ],
+    gcs: [
+      ["service_account", "Service account key (JSON)", "Key file of a service account with roles/storage.objectViewer.", [["service_account_json", "Service account JSON", "secretarea"]]],
+      ["hmac", "HMAC keys", "Cloud Storage interoperability keys, read through the S3-compatible API.", [["access_id", "Access ID"], ["secret", "Secret", "secret"]]],
+      ["metadata", "Attached service account (GCE / GKE)", "Splunk Enterprise running on Google Cloud: credentials come from the metadata server or Workload Identity.", []]
+    ],
+    athena: [["aws_connection", "Use an AWS connection", "Reuses an AWS connection (key, role or instance profile). Needs athena:StartQueryExecution, GetQueryExecution, GetQueryResults and glue:Get*.", [["base", "AWS connection", "base"], ["workgroup", "Work group", "", "primary"], ["output", "Query results location (optional)", "", "s3://my-athena-results/"]]]],
+    bigquery: [
+      ["service_account", "Service account key (JSON)", "Key file of a service account with roles/bigquery.dataViewer and roles/bigquery.jobUser.", [["service_account_json", "Service account JSON", "secretarea"], ["location", "Location (optional)", "", "EU"]]],
+      ["gcp_connection", "Use a Google Cloud connection", "Reuses a Google Cloud connection (service account or metadata server).", [["base", "Google Cloud connection", "base"], ["location", "Location (optional)", "", "EU"]]],
+      ["metadata", "Attached service account (GCE / GKE)", "Splunk Enterprise running on Google Cloud.", [["location", "Location (optional)", "", "EU"]]]
+    ],
+    snowflake: [
+      ["dbconnect", "Splunk DB Connect connection", "Runs read-only queries through an existing DB Connect connection (dbxquery).", [["connection", "DB Connect connection", "dbx"]]],
+      ["keypair", "Key pair (JWT)", "Snowflake SQL API with key-pair authentication, the recommended method for service users. (User and password: use a DB Connect connection.)", [["account", "Account identifier", "", "myorg-myaccount"], ["user", "User"], ["private_key", "Unencrypted private key, PKCS#8 (PEM)", "secretarea"]]],
+      ["oauth", "OAuth token", "An OAuth access token issued by Snowflake or your identity provider.", [["account", "Account identifier"], ["token", "OAuth token", "secret"]]]
+    ]
+  };
+  var COMMON = {
+    aws: [["region", "Default region", "", "us-east-1"], ["endpoint", "Custom endpoint (optional)", "", "https://bucket.vpce-…amazonaws.com"], ["roots", "Buckets to show (optional)", "", "*cloudtrail*, org-logs"]],
+    s3compat: [["preset", "Service", "preset"], ["endpoint", "Endpoint URL", "", "https://s3.eu-central-1.wasabisys.com"], ["region", "Region", "", "us-east-1"], ["path_style", "Path-style addressing", "check"], ["roots", "Buckets to show (optional)"]],
+    azure: [["cloud", "Cloud", "cloud"], ["roots", "Containers to show (optional)", "", "insights-*"]],
+    gcs: [["project", "Project ID"], ["roots", "Buckets to show (optional)"]],
+    athena: [["region", "Region", "", "eu-west-1"], ["roots", "Databases to show (optional)"]],
+    bigquery: [["project", "Project ID"], ["roots", "Datasets to show (optional)"]],
+    snowflake: [["warehouse", "Warehouse (optional)"], ["role", "Role (optional)"], ["roots", "Schemas to show (optional)", "", "SNOWFLAKE.ACCOUNT_USAGE, SECURITY.*"]]
+  };
+  var PRESETS = [["minio", "MinIO", "https://minio.example.com:9000", 1], ["wasabi", "Wasabi", "https://s3.{region}.wasabisys.com", 0], ["r2", "Cloudflare R2", "https://{account_id}.r2.cloudflarestorage.com", 1], ["oci", "Oracle OCI Object Storage", "https://{namespace}.compat.objectstorage.{region}.oraclecloud.com", 1], ["b2", "Backblaze B2", "https://s3.{region}.backblazeb2.com", 0], ["ibm", "IBM Cloud Object Storage", "https://s3.{region}.cloud-object-storage.appdomain.cloud", 0], ["oss", "Alibaba Cloud OSS", "https://oss-{region}.aliyuncs.com", 0], ["do", "DigitalOcean Spaces", "https://{region}.digitaloceanspaces.com", 0], ["ceph", "Ceph / other", "https://", 1]];
+  var CONN_EP = "/servicesNS/nobody/" + APP + "/" + APP + "_connection";
+  var SEL_EP = "/servicesNS/nobody/" + APP + "/configs/conf-" + APP + "_settings/sources";
+  function connKey(x) { return x.provider + ":" + x.account; }
+
   function sourcesPage(v) {
-    v.innerHTML = '<section class="card"><h3>' + ic("plug") + 'Connections found on this search head <span class="grow"></span><button class="btn sm" id="sTest">Test all</button></h3><div class="pcards" id="pcards"><div class="empty">Reading the installed add-ons…</div></div></section>' +
-      '<section class="card"><h3>' + ic("gear") + 'Settings</h3><div class="setg"><a class="tile" href="configuration">' + ic("key") + '<b>Add an account</b><span>AWS, S3-compatible (MinIO, Wasabi, R2, OCI, Backblaze, IBM COS, Alibaba OSS…), Azure storage, Google service account — only when no add-on holds it.</span></a><a class="tile" href="configuration">' + ic("clock") + '<b>General</b><span>Delivery delay (default 5 min), parallel downloads, limits, Athena workgroup.</span></a><a class="tile" href="configuration">' + ic("spark") + '<b>AI assistant</b><span>Splunk AI Toolkit default LLM, or your own: OpenAI-compatible, Azure OpenAI, Anthropic, AWS Bedrock.</span></a><a class="tile" href="configuration">' + ic("shield") + '<b>Proxy and logging</b><span>Each add-on\'s own proxy is reused for its accounts.</span></a></div></section>' +
-      '<section class="card"><h3>' + ic("table") + 'What is detected from which add-on</h3><div class="scroll"><table><tr><th>Source</th><th>Detected from</th><th>Auth reused</th><th>Minimum access</th><th>Command</th></tr>' +
-      [["aws", "Splunk Add-on for AWS (Splunk_TA_aws)", "Access key, IAM role (STS AssumeRole)", "s3:ListAllMyBuckets, s3:ListBucket, s3:GetObject (+kms:Decrypt)", "| livesearch"], ["azure", "Splunk Add-on for Microsoft Cloud Services", "Storage account key, SAS, or Azure app account (service principal)", "Storage Blob Data Reader (+ Reader on subscriptions for service principals)", "| livesearch"], ["gcs", "Splunk Add-on for Google Cloud Platform", "Service account JSON", "roles/storage.objectViewer", "| livesearch"], ["s3compat", "This app's Settings", "Endpoint + access key", "List and read on the bucket", "| livesearch"], ["athena", "Splunk Add-on for AWS", "Same AWS account", "glue:GetDatabases/GetTables, athena:StartQueryExecution…", "| livequery"], ["bigquery", "Splunk Add-on for Google Cloud Platform", "Same service account", "roles/bigquery.dataViewer + jobUser", "| livequery"], ["snowflake", "Splunk DB Connect (+ DBX Add-on for Snowflake JDBC)", "DB Connect connection", "Read on the schema", "| livequery"]].map(function (r) { return "<tr><td>" + logo(r[0], 18) + " <b>" + PROV[r[0]].n + "</b></td><td>" + r[1] + "</td><td>" + r[2] + '</td><td class="mut sm">' + r[3] + '</td><td class="mono">' + r[4] + "</td></tr>"; }).join("") + "</table></div></section>";
-    function draw(rows) {
-      $("#pcards").innerHTML = ORDER.filter(function (p) { return rows.some(function (x) { return x.provider === p; }); }).map(function (p) {
-        var rr = rows.filter(function (x) { return x.provider === p; });
-        return '<div class="pc" style="--c:' + PROV[p].c + '"><div class="h">' + logo(p, 38) + "<div><b>" + PROV[p].n + "</b><small>" + esc(Array.from(new Set(rr.map(function (x) { return x.detected_from; }))).join(" · ")) + '</small></div><span class="badge b-ok">' + rr.length + "</span></div><ul>" + rr.map(function (x) {
-          var st = x.status || "not tested", ok = /^ok/.test(st);
-          return "<li>" + ic("key", 14) + '<a class="mono" href="explore#p=' + p + "&a=" + encodeURIComponent(x.account) + '">' + esc(x.account) + '</a><span class="mut sm">' + esc(x.detail || "") + '</span><span class="badge ' + (ok ? "b-ok" : /error/.test(st) ? "b-crit" : "b-off") + '" title="' + esc(st) + '">' + esc(ok ? st.replace(/^ok · /, "") : /error/.test(st) ? "error" : "not tested") + "</span></li>";
-        }).join("") + "</ul></div>";
-      }).join("") || '<div class="empty">No storage found. Install and configure an add-on, or add an account in Settings.</div>';
+    var ROWS = [], SEL = { off: [], hidden: [] }, SAVED = {};
+    v.innerHTML =
+      '<section class="card"><h3>' + ic("plug") + 'Add-ons found on this search head <span class="grow"></span><button class="btn sm" id="sScan">Re-scan</button></h3><div class="scroll"><table id="sAdd"><tr><td class="empty">Reading the installed add-ons…</td></tr></table></div></section>' +
+      '<section class="card"><h3>' + ic("explore") + 'Sources shown in Explore <span class="badge b-info">tick what the search tree should show</span><span class="grow"></span><span class="mut sm" id="sSaved"></span><button class="btn sm" id="sTest">Test all</button></h3><div class="pcards" id="pcards"><div class="empty">Reading the connections…</div></div></section>' +
+      '<section class="card"><h3>' + ic("key") + 'Authentication methods</h3><div class="scroll"><table><tr><th>Source</th><th>Reused from an add-on</th><th>Configure here</th></tr>' +
+      ORDER.map(function (p) { return "<tr><td>" + logo(p, 20) + " " + PROV[p].n + "</td><td>" + esc({ aws: "Splunk Add-on for AWS: access keys, IAM roles", azure: "Microsoft Cloud Services: storage key, SAS, Azure app account", gcs: "Google Cloud Platform: service account", s3compat: "—", athena: "Splunk Add-on for AWS", bigquery: "Google Cloud Platform", snowflake: "DB Connect: Snowflake connections" }[p]) + "</td><td>" + AUTH[p].map(function (a) { return esc(a[1]); }).join(" · ") + "</td></tr>"; }).join("") + "</table></div></section>";
+
+    function addons() {
+      run("| livesources addons=true").then(function (r) {
+        $("#sAdd").innerHTML = "<tr><th>Add-on</th><th>State</th><th>Connections found</th><th>Readable</th><th>What it means</th></tr>" + (r.rows.length ? r.rows.map(function (a) {
+          var st = a.state === "enabled" ? '<span class="badge b-ok">installed · enabled</span>' : a.state === "disabled" ? '<span class="badge b-high">installed · disabled</span>' : '<span class="badge b-off">not installed</span>';
+          var rd = a.state !== "enabled" ? "—" : +a.unreadable ? '<span class="badge b-crit">' + (a.found - a.unreadable) + " / " + a.found + "</span>" : '<span class="badge b-ok">' + a.found + " / " + a.found + "</span>";
+          return "<tr><td><b>" + esc(a.label) + '</b><br><span class="mut sm mono">' + esc(a.app) + (a.version ? " " + esc(a.version) : "") + "</span></td><td>" + st + "</td><td>" + esc(a.found || 0) + "</td><td>" + rd + '</td><td class="sm">' + esc(a.note || "") + "</td></tr>";
+        }).join("") : '<tr><td class="err">' + esc(r.err || "Nothing found") + "</td></tr>");
+      });
     }
-    sources().then(function (r) { if (r.err) $("#pcards").innerHTML = '<div class="err">' + esc(r.err) + "</div>"; else draw(r.rows); });
-    $("#sTest").onclick = function () { $("#sTest").textContent = "Testing…"; run("| livesources test=true").then(function (r) { $("#sTest").textContent = "Test all"; draw(r.rows); }); };
+    function draw() {
+      $("#pcards").innerHTML = ORDER.map(function (p) {
+        var rr = ROWS.filter(function (x) { return x.provider === p; }), on = SEL.off.indexOf(p) < 0;
+        return '<div class="pc' + (on ? "" : " off") + '" style="--c:' + PROV[p].c + '"><div class="h">' + logo(p, 38) + "<div><b>" + PROV[p].n + "</b><small>" + rr.length + " connection" + (rr.length === 1 ? "" : "s") + '</small></div><span class="grow"></span><label class="chk" title="Show this source in the Explore tree"><button class="sw' + (on ? " on" : "") + '" data-prov="' + p + '" aria-label="Show ' + esc(PROV[p].n) + ' in Explore"></button></label></div><ul>' +
+          (rr.length ? rr.map(function (x) {
+            var st = x.status || "", ok = /^ok/.test(st), bad = /error|HTTP|denied|fail/i.test(st), vis = SEL.hidden.indexOf(connKey(x)) < 0;
+            return '<li class="' + (vis ? "" : "dim") + '"><input type="checkbox" data-conn="' + esc(connKey(x)) + '"' + (vis ? " checked" : "") + (on ? "" : " disabled") + ' aria-label="Show ' + esc(x.account) + ' in Explore">' +
+              '<b class="mono nm" title="' + esc(x.account) + '">' + esc(x.account) + "</b>" +
+              '<span class="badge ' + (ok ? "b-ok" : bad ? "b-crit" : "b-off") + '">' + (ok ? esc(st.replace(/^ok · /, "")) : bad ? "error" : "not tested") + "</span>" +
+              '<button class="btn sm" data-test="' + esc(connKey(x)) + '">Test</button>' + (x.origin === "app" ? '<button class="btn sm" data-edit="' + esc(connKey(x)) + '">Edit</button>' : "") +
+              '<div class="meta">' + esc(x.origin === "app" ? "Configured here" : short(x.detected_from)) + (x.auth ? " · " + esc(x.auth) : "") + (bad ? '<span class="errl">' + esc(st) + "</span>" + (x.hint ? '<span class="hintl">' + esc(x.hint) + "</span>" : "") : "") + "</div></li>";
+          }).join("") : '<li class="mut sm">Nothing detected. Add a connection below.</li>') +
+          '</ul><button class="btn sm pri" data-add="' + p + '">' + ic("plus", 14) + " Add connection</button></div>";
+      }).join("");
+    }
+    function load() {
+      return Promise.all([run("| livesources"), api("GET", SEL_EP).catch(function () { return { entry: [{ content: {} }] }; }), api("GET", CONN_EP + "?count=0").catch(function () { return { entry: [] }; })]).then(function (r) {
+        ROWS = r[0].rows; var c = (r[1].entry[0] || {}).content || {};
+        SEL = { off: (c.providers_off || "").split(",").filter(Boolean), hidden: (c.hidden || "").split(",").filter(Boolean) };
+        SAVED = {}; (r[2].entry || []).forEach(function (e) { SAVED[e.content.provider + ":" + e.name] = e; });
+        if (r[0].err) $("#pcards").innerHTML = '<div class="err">' + esc(r[0].err) + "</div>"; else draw();
+      });
+    }
+    function saveSel() {
+      $("#sSaved").textContent = "Saving…";
+      api("POST", SEL_EP, { providers_off: SEL.off.join(","), hidden: SEL.hidden.join(",") }).then(function () { $("#sSaved").textContent = "✓ Saved — Explore shows only the ticked sources"; delete cache.sources; }, function (e) { $("#sSaved").textContent = "Not saved: " + e.message; });
+    }
+    function test(key) {
+      var x = ROWS.filter(function (r) { return connKey(r) === key; })[0]; if (!x) return Promise.resolve();
+      x.status = "testing…"; draw();
+      return run("| livesources test=true provider=" + x.provider + " account=" + q(x.account)).then(function (r) { x.status = r.err || ((r.rows[0] || {}).status) || "error: no answer"; x.hint = (r.rows[0] || {}).hint || ""; draw(); });
+    }
+    $("#pcards").onclick = function (e) {
+      var t = e.target.closest("[data-prov],[data-test],[data-edit],[data-add]"); if (!t) return;
+      if (t.dataset.prov) { var p = t.dataset.prov, i = SEL.off.indexOf(p); if (i < 0) SEL.off.push(p); else SEL.off.splice(i, 1); draw(); saveSel(); }
+      else if (t.dataset.test) test(t.dataset.test);
+      else if (t.dataset.add) connModal(t.dataset.add, null);
+      else if (t.dataset.edit) { var k = t.dataset.edit; connModal(k.split(":")[0], SAVED[k] || { name: k.split(":").slice(1).join(":"), content: {} }); }
+    };
+    $("#pcards").onchange = function (e) {
+      var t = e.target.closest("[data-conn]"); if (!t) return; var k = t.dataset.conn, i = SEL.hidden.indexOf(k);
+      if (t.checked && i >= 0) SEL.hidden.splice(i, 1); else if (!t.checked && i < 0) SEL.hidden.push(k);
+      draw(); saveSel();
+    };
+    $("#sTest").onclick = function () { $("#sTest").textContent = "Testing…"; ROWS.reduce(function (pr, x) { return pr.then(function () { return test(connKey(x)); }); }, Promise.resolve()).then(function () { $("#sTest").textContent = "Test all"; }); };
+    $("#sScan").onclick = function () { addons(); load(); };
+
+    /* Add / edit one connection: method cards, the method's fields, common fields, save, then test. */
+    function connModal(p, ex) {
+      var meths = AUTH[p], cur = ex ? (ex.content.auth_type || meths[0][0]) : meths[0][0], c = ex ? ex.content : {};
+      var m = document.createElement("div"); m.className = "lv-modal";
+      m.innerHTML = '<div class="card mbox wide" role="dialog" aria-modal="true" aria-label="Connection"><h3>' + logo(p, 26) + " " + (ex ? "Edit" : "Add") + " a connection · " + PROV[p].n + '<span class="grow"></span><button class="btn sm" data-x aria-label="Close">✕</button></h3>' +
+        '<label class="inp">Connection name<input id="cName" value="' + esc(ex ? ex.name : "") + '" ' + (ex ? "disabled" : "") + ' placeholder="e.g. prod-logging" pattern="[A-Za-z0-9_.-]+"></label>' +
+        '<div class="mlab">Authentication method</div><div class="meths" id="cMeth">' + meths.map(function (a) { return '<button class="meth' + (a[0] === cur ? " on" : "") + '" data-m="' + a[0] + '"><b>' + esc(a[1]) + "</b><small>" + esc(a[2]) + "</small></button>"; }).join("") + "</div>" +
+        '<div class="mf" id="cF"></div><div class="mlab">Options</div><div class="mf" id="cC"></div>' +
+        '<p class="mut sm">' + ic("shield", 14) + " Secrets are stored encrypted in Splunk (storage/passwords) and never shown again. The app proxy (Settings) is used for every call.</p>" +
+        '<div class="mono out" id="cOut"></div><div class="btns"><button class="btn" data-x>Cancel</button>' + (ex ? '<button class="btn" id="cDel">Delete</button>' : "") + '<button class="btn pri" id="cSave">Save and test</button></div></div>';
+      $("#lv-app").appendChild(m);
+      function field(f, val) {
+        var n = f[0], l = f[1], t = f[2] || "", ph = f[3] || "";
+        if (t === "check") return '<label class="chk"><input type="checkbox" data-f="' + n + '"' + (val === "1" ? " checked" : "") + "> " + esc(l) + "</label>";
+        if (t === "cloud") return '<label class="inp">' + esc(l) + '<select data-f="' + n + '">' + [["public", "Azure (public)"], ["usgov", "Azure Government"], ["china", "Azure China (21Vianet)"]].map(function (o) { return '<option value="' + o[0] + '"' + (val === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>";
+        if (t === "preset") return '<label class="inp">' + esc(l) + '<select data-f="' + n + '" id="cPre">' + PRESETS.map(function (o) { return '<option value="' + o[0] + '"' + (val === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>";
+        if (t === "base" || t === "dbx") {
+          var opts = t === "dbx" ? ROWS.filter(function (x) { return x.provider === "snowflake" && x.origin !== "app"; }).map(function (x) { return x.account; }) :
+            ROWS.filter(function (x) { return x.provider === (p === "bigquery" ? "gcs" : "aws"); }).map(function (x) { return x.account; }).concat(p === "aws" ? ["instance profile"] : []);
+          return '<label class="inp">' + esc(l) + '<select data-f="' + n + '">' + (opts.length ? opts.map(function (o) { return '<option' + (val === o ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") : "<option value=\"\">none found — add one first</option>") + "</select></label>";
+        }
+        if (t === "secretarea") return '<label class="inp">' + esc(l) + '<textarea data-f="' + n + '" data-secret rows="4" class="mono" spellcheck="false" placeholder="' + (ex ? "•••••• saved — paste to replace" : esc(ph || "-----BEGIN …")) + '"></textarea></label>';
+        return '<label class="inp">' + esc(l) + '<input data-f="' + n + '"' + (t === "secret" ? ' type="password" data-secret autocomplete="new-password" placeholder="' + (ex ? "•••••• saved — type to replace" : esc(ph)) + '"' : ' value="' + esc(val || "") + '" placeholder="' + esc(ph) + '"') + "></label>";
+      }
+      function fill() {
+        var a = meths.filter(function (x) { return x[0] === cur; })[0];
+        $("#cF").innerHTML = a[3].length ? a[3].map(function (f) { return field(f, c[f[0]]); }).join("") : '<p class="mut sm">Nothing to enter: the credentials come from where Splunk runs.</p>';
+        $("#cC").innerHTML = COMMON[p].map(function (f) { return field(f, c[f[0]]); }).join("");
+        var pre = $("#cPre"); if (pre) pre.onchange = function () { var o = PRESETS.filter(function (x) { return x[0] === pre.value; })[0]; var ep = m.querySelector('[data-f="endpoint"]'), ps = m.querySelector('[data-f="path_style"]'); ep.value = o[2]; ps.checked = !!o[3]; };
+      }
+      fill();
+      function close() { m.remove(); document.removeEventListener("keydown", kd); }
+      function kd(e) { if (e.key === "Escape") close(); }
+      document.addEventListener("keydown", kd);
+      m.querySelector("#cMeth").onclick = function (e) { var b = e.target.closest("[data-m]"); if (!b) return; cur = b.dataset.m; m.querySelectorAll(".meth").forEach(function (x) { x.classList.toggle("on", x === b); }); fill(); };
+      m.addEventListener("click", function (e) { if (e.target === m || e.target.closest("[data-x]")) close(); });
+      if (ex) m.querySelector("#cDel").onclick = function () { api("DELETE", CONN_EP + "/" + encodeURIComponent(ex.name)).then(function () { close(); delete cache.sources; load(); }, function (er) { $("#cOut").textContent = "Not deleted: " + er.message; }); };
+      m.querySelector("#cSave").onclick = function () {
+        var name = (ex ? ex.name : $("#cName").value.trim()), out = $("#cOut");
+        if (!/^[A-Za-z0-9_.-]{1,64}$/.test(name)) { out.textContent = "Give the connection a name: letters, digits, . _ - only."; return; }
+        var body = { provider: p, auth_type: cur };
+        m.querySelectorAll("[data-f]").forEach(function (f) { var v = f.type === "checkbox" ? (f.checked ? "1" : "0") : f.value.trim(); if (f.hasAttribute("data-secret") && !v) return; body[f.dataset.f] = v; });
+        if (!ex) body.name = name;
+        out.textContent = "Saving…";
+        api("POST", ex ? CONN_EP + "/" + encodeURIComponent(name) : CONN_EP, body).then(function () {
+          out.textContent = "Saved. Testing…"; delete cache.sources;
+          return run("| livesources test=true provider=" + p + " account=" + q(name)).then(function (r) {
+            var st = r.err || ((r.rows[0] || {}).status) || "no answer";
+            out.innerHTML = (/^ok/.test(st) ? '<span class="good">✓ ' : '<span class="errl">✕ ') + esc(st) + "</span>" + ((r.rows[0] || {}).hint ? "<br>" + esc(r.rows[0].hint) : "");
+            load();
+          });
+        }, function (er) { out.textContent = "Not saved: " + er.message; });
+      };
+    }
+    addons(); load();
   }
 
   /* ------------------------------------------------------------ Guide */
