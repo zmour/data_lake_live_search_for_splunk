@@ -22,7 +22,7 @@
         "description": "Search, browse and alert on log files in AWS S3, Azure Blob / ADLS Gen2, Google Cloud Storage, S3-compatible stores, Snowflake, BigQuery and Athena without indexing them. Connections are detected from the Splunk add-ons already installed.",
         "id": {
             "group": null,
-            "name": "s3_live_search_for_splunk",
+            "name": "data_lake_live_search_for_splunk",
             "version": "1.1.0"
         },
         "license": {
@@ -35,7 +35,7 @@
             "text": null,
             "uri": null
         },
-        "releaseDate": "2026-12-17",
+        "releaseDate": "2026-12-30",
         "releaseNotes": {
             "name": "README",
             "text": "README.txt",

@@ -1,4 +1,4 @@
 <?xml version="1.0" ?>
-<view template="s3_live_search_for_splunk:/templates/base.html" type="html" isDashboard="False">
+<view template="data_lake_live_search_for_splunk:/templates/base.html" type="html" isDashboard="False">
     <label>Configuration</label>
 </view>

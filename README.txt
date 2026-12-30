@@ -19,7 +19,7 @@ Sources: Amazon S3, S3-compatible storage (MinIO, Wasabi, Cloudflare R2, OCI, Ba
 5. **AI assistant.** The dock at the bottom of Explore answers questions on the events in view. By default it uses the **Splunk AI Toolkit** default LLM (`| ai`), when the toolkit is installed. You can set your own model in Settings › AI assistant: OpenAI-compatible endpoints (OpenAI, Ollama, LM Studio, vLLM), Azure OpenAI, Anthropic or Amazon Bedrock. IP addresses, e-mail addresses and 12-digit account IDs are masked before anything leaves Splunk (on by default).
 6. **Index on request.** **Send to an index** runs a dry run by default (counts only); the apply mode uses `collect` and records the files in the `s3_indexed_files` KV store collection. Indexed data counts toward your ingest license.
 
-Read results live only in the search job and expire with it. The app log (`s3_live_search_for_splunk.log`) holds metadata only (account, root, key, errors), never file content.
+Read results live only in the search job and expire with it. The app log (`data_lake_live_search_for_splunk.log`) holds metadata only (account, root, key, errors), never file content.
 
 ## Commands
 | Command | Returns |

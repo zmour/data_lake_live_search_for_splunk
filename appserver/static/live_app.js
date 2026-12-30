@@ -3,7 +3,7 @@
    (livesources, livels, livesearch, livequery, liveai); nothing is indexed unless the user asks. */
 (function () {
   "use strict";
-  var APP = "s3_live_search_for_splunk";
+  var APP = "data_lake_live_search_for_splunk";
   var LOCALE = location.pathname.split("/")[1] || "en-US";
   var STATIC = "/" + LOCALE + "/static/app/" + APP + "/";
   var PROV = {

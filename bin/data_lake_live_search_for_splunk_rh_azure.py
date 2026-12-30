@@ -17,27 +17,41 @@ util.remove_http_proxy_env_vars()
 
 special_fields = [
     field.RestField(
-        'project',
-        required=False,
+        'account_name',
+        required=True,
         encrypted=False,
         default=None,
-        validator=validator.Pattern(regex=r"""^$|^[a-z][a-z0-9-]{4,61}[a-z0-9]$""")
+        validator=validator.Pattern(regex=r"""^[a-z0-9]{3,24}$""")
     ),
     field.RestField(
-        'service_account_json',
+        'auth_type',
         required=True,
+        encrypted=False,
+        default='key',
+        validator=validator.Pattern(regex=r"""^(key|sas|none)$""")
+    ),
+    field.RestField(
+        'account_secret',
+        required=False,
         encrypted=True,
         default=None,
-        validator=validator.String(max_len=16384, min_len=100)
+        validator=validator.String(max_len=4096, min_len=0)
+    ),
+    field.RestField(
+        'account_class_type',
+        required=True,
+        encrypted=False,
+        default='1',
+        validator=validator.Pattern(regex=r"""^(1|2|4)$""")
     )
 ]
 model = RestModel(fields, name=None, special_fields=special_fields)
 
 
 endpoint = SingleModel(
-    's3_live_search_for_splunk_gcp',
+    'data_lake_live_search_for_splunk_azure',
     model,
-    config_name='gcp',
+    config_name='azure',
     need_reload=False,
 )
 

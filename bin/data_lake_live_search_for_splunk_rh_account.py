@@ -35,22 +35,49 @@ special_fields = [
 
 fields = [
     field.RestField(
-        'arn',
+        'key_id',
         required=True,
         encrypted=False,
         default=None,
         validator=validator.Pattern(
-            regex=r"""^arn:aws(-cn|-us-gov)?:iam::\d{12}:role/[\w+=,.@/-]+$""", 
+            regex=r"""^[\w+/=.\-]{3,256}$""", 
         )
     ), 
     field.RestField(
-        'external_id',
-        required=False,
+        'secret_key',
+        required=True,
         encrypted=True,
         default=None,
         validator=validator.String(
-            max_len=1224, 
-            min_len=0, 
+            max_len=256, 
+            min_len=1, 
+        )
+    ), 
+    field.RestField(
+        'category',
+        required=True,
+        encrypted=False,
+        default='1',
+        validator=validator.Pattern(
+            regex=r"""^(1|2|4)$""", 
+        )
+    ), 
+    field.RestField(
+        'region',
+        required=False,
+        encrypted=False,
+        default='us-east-1',
+        validator=validator.Pattern(
+            regex=r"""^[a-z0-9-]{2,40}$""", 
+        )
+    ), 
+    field.RestField(
+        'endpoint',
+        required=False,
+        encrypted=False,
+        default=None,
+        validator=validator.Pattern(
+            regex=r"""^$|^https?://[\w.\-:]+(/.*)?$""", 
         )
     )
 ]
@@ -58,9 +85,9 @@ model = RestModel(fields, name=None, special_fields=special_fields)
 
 
 endpoint = SingleModel(
-    's3_live_search_for_splunk_iam_role',
+    'data_lake_live_search_for_splunk_account',
     model,
-    config_name='iam_role',
+    config_name='account',
     need_reload=False,
 )
 

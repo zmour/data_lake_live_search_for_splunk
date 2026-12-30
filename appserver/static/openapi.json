@@ -1,7 +1,7 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "s3_live_search_for_splunk",
+        "title": "data_lake_live_search_for_splunk",
         "version": "1.0.0",
         "description": "Data Lake Live Search for Splunk",
         "contact": {
@@ -14,7 +14,7 @@
     },
     "servers": [
         {
-            "url": "https://{domain}:{port}/servicesNS/-/s3_live_search_for_splunk",
+            "url": "https://{domain}:{port}/servicesNS/-/data_lake_live_search_for_splunk",
             "variables": {
                 "domain": {
                     "default": "localhost"
@@ -171,7 +171,7 @@
         }
     },
     "paths": {
-        "/s3_live_search_for_splunk_account": {
+        "/data_lake_live_search_for_splunk_account": {
             "get": {
                 "responses": {
                     "200": {
@@ -262,7 +262,7 @@
                 }
             ]
         },
-        "/s3_live_search_for_splunk_account/{name}": {
+        "/data_lake_live_search_for_splunk_account/{name}": {
             "get": {
                 "responses": {
                     "200": {
@@ -394,7 +394,7 @@
                 }
             ]
         },
-        "/s3_live_search_for_splunk_iam_role": {
+        "/data_lake_live_search_for_splunk_iam_role": {
             "get": {
                 "responses": {
                     "200": {
@@ -485,7 +485,7 @@
                 }
             ]
         },
-        "/s3_live_search_for_splunk_iam_role/{name}": {
+        "/data_lake_live_search_for_splunk_iam_role/{name}": {
             "get": {
                 "responses": {
                     "200": {
@@ -617,7 +617,7 @@
                 }
             ]
         },
-        "/s3_live_search_for_splunk_settings/proxy": {
+        "/data_lake_live_search_for_splunk_settings/proxy": {
             "get": {
                 "responses": {
                     "200": {
@@ -708,7 +708,7 @@
                 }
             ]
         },
-        "/s3_live_search_for_splunk_settings/logging": {
+        "/data_lake_live_search_for_splunk_settings/logging": {
             "get": {
                 "responses": {
                     "200": {

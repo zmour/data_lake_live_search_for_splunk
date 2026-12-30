@@ -5,7 +5,7 @@ shortcut: the Splunk Add-on for AWS stores accounts differently across versions;
 formats below cover the known ones. If a new version moves them, add its endpoint to the lists."""
 import json
 
-APP = "s3_live_search_for_splunk"
+APP = "data_lake_live_search_for_splunk"
 TA = "Splunk_TA_aws"
 TA_ACCOUNT_PATHS = ("splunk_ta_aws/aws_account", "configs/conf-aws_account_ext", "configs/conf-splunk_ta_aws_aws_account")
 TA_ROLE_PATHS = ("splunk_ta_aws/aws_iam_role", "configs/conf-splunk_ta_aws_iam_roles")

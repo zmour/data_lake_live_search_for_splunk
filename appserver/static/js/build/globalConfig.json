@@ -725,8 +725,8 @@
   }
  },
  "meta": {
-  "name": "s3_live_search_for_splunk",
-  "restRoot": "s3_live_search_for_splunk",
+  "name": "data_lake_live_search_for_splunk",
+  "restRoot": "data_lake_live_search_for_splunk",
   "version": "1.1.0",
   "displayName": "Data Lake Live Search for Splunk",
   "schemaVersion": "0.0.10",

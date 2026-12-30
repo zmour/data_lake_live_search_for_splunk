@@ -203,7 +203,7 @@ model_ai = RestModel(fields_ai, name='ai')
 
 
 endpoint = MultipleModel(
-    's3_live_search_for_splunk_settings',
+    'data_lake_live_search_for_splunk_settings',
     models=[
         model_proxy, 
         model_logging, 

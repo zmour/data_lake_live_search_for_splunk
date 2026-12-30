@@ -12,10 +12,10 @@ Search, explore and alert on logs that sit in cloud storage and data lakes **wit
 
 ## Download
 
-- **Latest release:** [Releases](https://github.com/zmour/data_lake_live_search_for_splunk/releases/latest) → `data_lake_live_search_for_splunk-<version>.tgz`
-- **Splunkbase:** https://splunkbase.splunk.com/app/11201 (waiting for Splunk's validation)
+- **Latest version:** [data_lake_live_search_for_splunk-1.1.0.tgz](dist/data_lake_live_search_for_splunk-1.1.0.tgz)
+- **Splunkbase:** https://splunkbase.splunk.com/app/11200 (waiting for Splunk's validation)
 
-Install it like any Splunk app: *Apps › Manage Apps › Install app from file* on Splunk Enterprise, or as a private app on Splunk Cloud. The app ID is `s3_live_search_for_splunk`, so it upgrades the earlier S3 Live Search for Splunk in place.
+Install it like any Splunk app: *Apps › Manage Apps › Install app from file* on Splunk Enterprise, or as a private app on Splunk Cloud. The app ID is `data_lake_live_search_for_splunk`, separate from the earlier S3 Live Search for Splunk; both can be installed side by side.
 
 ## Supported sources
 

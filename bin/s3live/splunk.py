@@ -3,7 +3,7 @@ import json
 import logging
 import os
 
-APP = "s3_live_search_for_splunk"
+APP = "data_lake_live_search_for_splunk"
 CATEGORY = {"1": "Global", "2": "GovCloud", "4": "China"}
 
 
